@@ -43,16 +43,16 @@ Indexed color: https://en.wikipedia.org/wiki/Color_Graphics_Adapter
 // VGA-Text地址
 #define VGA_TEXT 0x10010000
 
+static volatile uint32_t *const vga = (volatile uint32_t *) VGA_TEXT;
+
 #define VGA_TEXT_COLS 80
 #define VGA_TEXT_ROWS 25
 
 #define VGA_BUFFER_SIZE (VGA_TEXT_ROWS * VGA_TEXT_COLS)
 
-#define VGA_REG_RESET        0x10    /* 重置 */
-#define VGA_REG_FB_ADDR_LO   0x18    /* frame buffer低地址 */
-#define VGA_REG_FB_ADDR_HI   0x1C    /* Frame buffer高地址 */
-
-#define VGA_WRITE(reg, v) (*((volatile uint32_t *)(VGA_TEXT + (reg))) = (uint32_t)(v))
+#define VGA_REG_RESET        4    /* 重置 */
+#define VGA_REG_FB_ADDR_LO   6    /* frame buffer低地址 */
+#define VGA_REG_FB_ADDR_HI   7    /* Frame buffer高地址 */
 
 // 帧缓冲区: 静态分配在 BSS 中 (64字节对齐):
 static uint16_t frame_buffer[VGA_BUFFER_SIZE] __attribute__((aligned(64)));
@@ -64,9 +64,9 @@ union vga_char {
 
 void init()
 {
-    VGA_WRITE(VGA_REG_RESET, 1);
-    VGA_WRITE(VGA_REG_FB_ADDR_LO, (uint32_t)frame_buffer);
-    VGA_WRITE(VGA_REG_FB_ADDR_HI, 0);
+	vga[VGA_REG_RESET] = 1;
+	vga[VGA_REG_FB_ADDR_LO] = (uint32_t)frame_buffer;
+	vga[VGA_REG_FB_ADDR_HI] = 0;
 	char *s = "Hello, Puppy OS!";
 	char *sp = s;
 	uint16_t *fp = frame_buffer;
